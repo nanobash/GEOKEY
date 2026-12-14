@@ -2,6 +2,10 @@
 @import "tailwindcss" source(none);
 @source "../index.html";
 
+/* Dark mode follows a "dark" class on <html>, set by the theme switch,
+   instead of the system setting. The page starts light. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* Noto Sans Georgian (SIL Open Font License, see fonts/OFL.txt), Georgian
    letters only: Asomtavruli, Mkhedruli, Mtavruli and Nuskhuri. Latin text
    keeps the system font. */

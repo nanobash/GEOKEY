@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scheme-light dark:scheme-dark">
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,12 +7,24 @@
 	<meta name="description" content="Type Georgian in Mkhedruli, Asomtavruli and Nuskhuri on a Latin keyboard, and convert text between the three alphabets.">
 	<link rel="preload" href="./demo/fonts/noto-sans-georgian.woff2" as="font" type="font/woff2" crossorigin>
 	<link rel="stylesheet" href="./demo/styles.css">
+	<script>
+	// Apply a saved dark theme before the page draws, so it doesn't flash white first.
+	try {
+		if (localStorage.getItem("geokey-theme") === "dark") {
+			document.documentElement.classList.add("dark");
+		}
+	} catch (err) {}
+	</script>
 </head>
 <body class="min-h-screen bg-stone-100 font-sans text-stone-800 antialiased dark:bg-stone-950 dark:text-stone-200">
 
 <main class="mx-auto max-w-3xl px-4 py-12 sm:py-16">
 
-	<header class="mb-10">
+	<header class="relative mb-10">
+		<button type="button" id="theme-toggle" aria-label="Dark mode" aria-pressed="false" title="Switch between light and dark" class="absolute top-0 right-0 rounded-lg p-2 text-stone-500 ring-1 ring-stone-200 hover:bg-white hover:text-stone-900 focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:outline-none dark:ring-stone-800 dark:hover:bg-stone-800 dark:hover:text-white">
+			<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-5 dark:hidden"><path d="M16.5 12.5A7 7 0 0 1 7.5 3.5a7 7 0 1 0 9 9Z"/></svg>
+			<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" class="hidden size-5 dark:block"><circle cx="10" cy="10" r="3.5"/><path d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4M14.6 14.6 16 16M4 16l1.4-1.4M14.6 5.4 16 4"/></svg>
+		</button>
 		<p class="text-sm font-semibold tracking-widest text-red-600 uppercase dark:text-red-400">GEOKEY</p>
 		<h1 class="mt-2 text-3xl font-bold tracking-tight text-stone-900 sm:text-4xl dark:text-white">
 			<span lang="ka">ქართული კლავიატურა</span>
@@ -120,6 +132,27 @@
 
 <script src="./src/geokey.js"></script>
 <script>
+(function () {
+	var root = document.documentElement, toggle = document.getElementById("theme-toggle");
+
+	function show() {
+		toggle.setAttribute("aria-pressed", root.classList.contains("dark") ? "true" : "false");
+	}
+
+	toggle.addEventListener("click", function () {
+		var dark = root.classList.toggle("dark");
+
+		try {
+			localStorage.setItem("geokey-theme", dark ? "dark" : "light");
+		} catch (err) {}
+
+		show();
+	});
+
+	show();
+})();
+
+
 var keyboard = new GEOKEY({ "check": true, "chbox": "mkhedruli-toggle", "field": "mkhedruli-field", "type": 1 });
 new GEOKEY({ "check": true, "chbox": "asomtavruli-toggle", "field": "asomtavruli-field", "type": 2 });
 new GEOKEY({ "check": true, "chbox": "nuskhuri-toggle", "field": "nuskhuri-field", "type": 3 });
