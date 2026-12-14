@@ -1,0 +1,26 @@
+{
+  "name": "geokey",
+  "version": "1.0.0",
+  "description": "Georgian keyboard for web text fields: Mkhedruli, Asomtavruli and Nuskhuri, with text transliteration",
+  "main": "src/geokey.js",
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "test": "node --test \"test/**/*.test.js\""
+  },
+  "keywords": [
+    "georgian",
+    "keyboard",
+    "mkhedruli",
+    "asomtavruli",
+    "nuskhuri",
+    "transliteration"
+  ],
+  "author": "Tornike Nanobashvili",
+  "license": "MIT",
+  "private": true,
+  "devDependencies": {
+    "jsdom": "^31.3.0"
+  }
+}

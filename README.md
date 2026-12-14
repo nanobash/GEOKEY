@@ -36,3 +36,13 @@ Terms Of Initialization
 		
 	For multiple forms:
 		new GEOKEY({"check" : true , "chbox" : "a" , "field" : ["a_txt", "b_txt"] , "type" : 1});
+
+Running the tests
+-----------------
+
+The tests use Node's built-in test runner with [jsdom](https://github.com/jsdom/jsdom) and need Node 22 or newer.
+
+	npm install
+	npm test
+
+CI runs them on every pull request.
