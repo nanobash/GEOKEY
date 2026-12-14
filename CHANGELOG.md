@@ -2,6 +2,16 @@
 
 All notable changes to GEOKEY are listed here. Versions follow [Semantic Versioning](https://semver.org): existing code keeps working within the same major version.
 
+## [Unreleased]
+
+The next release is 2.0.0, because it changes how GEOKEY reports mistakes. Code with correct options keeps working unchanged.
+
+### Changed (breaking)
+
+- Wrong options and invalid `transcript()` arguments throw an error instead of showing an `alert()` pop-up. The message says what's wrong, for example `GEOKEY: no field found for "message".` Missing or wrongly typed values throw a `TypeError`; an unknown `type` or alphabet code throws a `RangeError`. ([#17])
+- A failed setup no longer returns an instance, so `info()` no longer returns `null`. Use `try`/`catch` to detect a failed setup instead. ([#17])
+- Invalid `transcript()` arguments throw instead of returning `undefined`. ([#17])
+
 ## [1.1.0] - 2026-12-14
 
 The first update since 2014. Code written for 1.0 keeps working, but the file has moved (see **Moved and removed**).
@@ -46,6 +56,7 @@ The first update since 2014. Code written for 1.0 keeps working, but the file ha
 
 The first release: a Georgian keyboard for Mkhedruli, Asomtavruli and Nuskhuri, with text conversion between them.
 
+[Unreleased]: https://github.com/nanobash/GEOKEY/compare/v1.1.0...HEAD
 [1.1.0]: https://github.com/nanobash/GEOKEY/releases/tag/v1.1.0
 [1.0.0]: https://github.com/nanobash/GEOKEY/tree/64379c5
 [#1]: https://github.com/nanobash/GEOKEY/pull/1
@@ -61,3 +72,4 @@ The first release: a Georgian keyboard for Mkhedruli, Asomtavruli and Nuskhuri, 
 [#13]: https://github.com/nanobash/GEOKEY/pull/13
 [#14]: https://github.com/nanobash/GEOKEY/pull/14
 [#15]: https://github.com/nanobash/GEOKEY/pull/15
+[#17]: https://github.com/nanobash/GEOKEY/pull/17

@@ -47,20 +47,26 @@ test("an empty string stays empty", () => {
 	assert.equal(transcript(geokey, "", LATIN, MKHEDRULI), "");
 });
 
-test("rejects bad arguments with an alert and no callback", () => {
+test("rejects bad arguments with an error and no callback", () => {
 	const { geokey, alerts } = instance();
 	let called = false;
 	const done = () => { called = true; };
+	const cases = [
+		[() => geokey.transcript("text", 5, MKHEDRULI, done), "RangeError"],
+		[() => geokey.transcript("text", LATIN, 0, done), "RangeError"],
+		[() => geokey.transcript("text", LATIN, 1.5, done), "RangeError"],
+		[() => geokey.transcript("text", "0", MKHEDRULI, done), "RangeError"],
+		[() => geokey.transcript(42, LATIN, MKHEDRULI, done), "TypeError"],
+		[() => geokey.transcript("text", LATIN), "TypeError"],
+		[() => geokey.transcript("text", LATIN, MKHEDRULI, "not a function"), "TypeError"]
+	];
 
-	assert.equal(geokey.transcript("text", 5, MKHEDRULI, done), undefined);
-	geokey.transcript("text", LATIN, 0, done);
-	geokey.transcript("text", LATIN, 1.5, done);
-	geokey.transcript(42, LATIN, MKHEDRULI, done);
-	geokey.transcript("text", LATIN);
-	geokey.transcript("text", LATIN, MKHEDRULI, "not a function");
+	for (const [call, name] of cases) {
+		assert.throws(call, { name, message: /^GEOKEY: transcript/ }, call.toString());
+	}
 
 	assert.equal(called, false);
-	assert.equal(alerts.length, 6);
+	assert.equal(alerts.length, 0);
 });
 
 test("returns the result, with or without a callback", () => {

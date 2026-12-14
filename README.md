@@ -64,7 +64,21 @@ new GEOKEY({ check: true, chbox: toggleElement, field: textareaElement, type: 1 
 
 `new` is optional: `GEOKEY({ ... })` works the same.
 
-If the options are wrong (nothing found for `field` or `chbox`, a `field` that isn't a text field, an unknown `type`), GEOKEY shows an alert explaining what it expects and doesn't attach.
+If the options are wrong (nothing found for `field` or `chbox`, a `field` that isn't a text field, an unknown `type`), GEOKEY throws an error that says what's wrong, and attaches nothing. It shows in the browser console, and you can catch it:
+
+```js
+try {
+	new GEOKEY({ check: null, field: "message", type: 1 });
+} catch (error) {
+	console.error(error.message); // GEOKEY: no field found for "message".
+}
+```
+
+Missing or wrongly typed options throw a `TypeError`. An unknown `type` throws a `RangeError`.
+
+### Upgrading from 1.x
+
+Version 1.x showed an `alert()` pop-up for wrong options and carried on, leaving an instance whose `info()` returned `null`. Since 2.0 it throws instead, so a mistake stops your script where it happens rather than showing visitors a pop-up. If your options are correct, nothing changes. If you relied on `info()` returning `null` to detect a failed setup, use `try`/`catch` instead. The same applies to `transcript()`, below.
 
 ## Keyboard layout
 
@@ -150,7 +164,7 @@ The `callback` is optional and still supported for older code: it receives the s
 | `3` | Nuskhuri | Nuskhuri |
 | `4` | — | Latin keys |
 
-"Latin keys" means the keys from the layout table above, so `saqarTvelo` ↔ საქართველო. Characters with no match (spaces, digits, punctuation) are kept as they are. If the arguments are invalid, it shows an alert and returns `undefined`.
+"Latin keys" means the keys from the layout table above, so `saqarTvelo` ↔ საქართველო. Characters with no match (spaces, digits, punctuation) are kept as they are. Invalid arguments throw an error: a `TypeError` for missing or wrongly typed arguments, a `RangeError` for an unknown alphabet code.
 
 ### `info()`
 
@@ -159,8 +173,6 @@ Describes the instance:
 ```js
 keyboard.info(); // { title: "Mkhedruli", lang: "ka_mkhedruli", type: 1 }
 ```
-
-Returns `null` if setup failed (for example, the field wasn't found).
 
 ### `disable()`, `enable()` and `destroy()`
 

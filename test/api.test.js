@@ -24,12 +24,14 @@ test("works without new", () => {
 	assert.equal(alerts.length, 0);
 });
 
-test("info() returns null when setup failed", () => {
-	const { GEOKEY, alerts } = page();
-	const keyboard = new GEOKEY({ check: null, field: "missing", type: 1 });
+test("a failed setup throws and attaches nothing", () => {
+	const { window, GEOKEY, field } = page();
 
-	assert.equal(keyboard.info(), null);
-	assert.equal(alerts.length, 1);
+	// The field is valid, but the type is not: nothing may be half attached.
+	assert.throws(() => new GEOKEY({ check: null, field: "field", type: 9 }), { name: "RangeError" });
+	assert.throws(() => GEOKEY({ check: null, field: "field", type: 9 }), { name: "RangeError" }, "without new too");
+	assert.equal(press(window, field, KEY_A), false);
+	assert.equal(field.value, "");
 });
 
 test("disable() pauses the keyboard and enable() resumes it", () => {
@@ -57,14 +59,6 @@ test("destroy() removes the keyboard for good", () => {
 	keyboard.enable();
 	assert.equal(press(window, field, KEY_A), false, "enable() can't bring it back");
 	assert.equal(field.value, "");
-});
-
-test("enable() does nothing when setup failed", () => {
-	const { window, GEOKEY, field } = page();
-	const keyboard = new GEOKEY({ check: null, field: "missing", type: 1 });
-
-	keyboard.enable();
-	assert.equal(press(window, field, KEY_A), false);
 });
 
 test("field accepts an element", () => {
@@ -131,10 +125,19 @@ test("check: false no longer needs a chbox", () => {
 });
 
 test("rejects fields and selectors that match nothing", () => {
-	for (const field of [".nothing", "", [], ["field", "missing"], "[[bad selector", 42]) {
+	const cases = [
+		[".nothing", /no field found for ".nothing"/],
+		["", /no field found for ""/],
+		[[], /"field" is an empty list/],
+		[["field", "missing"], /no field found for "missing"/],
+		["[[bad selector", /no field found for "\[\[bad selector"/],
+		[42, /no field found for 42/]
+	];
+
+	for (const [field, message] of cases) {
 		const { GEOKEY, alerts } = page();
-		new GEOKEY({ check: null, field, type: 1 });
-		assert.equal(alerts.length, 1, JSON.stringify(field));
+		assert.throws(() => new GEOKEY({ check: null, field, type: 1 }), { name: "TypeError", message }, JSON.stringify(field));
+		assert.equal(alerts.length, 0, JSON.stringify(field));
 	}
 });
 
@@ -168,20 +171,28 @@ test("accepts email and password inputs, as before", () => {
 });
 
 test("rejects elements that aren't text fields", () => {
-	for (const html of ['<div id="f"></div>', '<input id="f" type="checkbox">', '<input id="f" type="number">', '<input id="f" type="date">', '<select id="f"></select>', '<button id="f"></button>']) {
+	const cases = [
+		['<div id="f"></div>', "<div>"],
+		['<input id="f" type="checkbox">', '<input type="checkbox">'],
+		['<input id="f" type="number">', '<input type="number">'],
+		['<input id="f" type="date">', '<input type="date">'],
+		['<select id="f"></select>', "<select>"],
+		['<button id="f"></button>', "<button>"]
+	];
+
+	for (const [html, tag] of cases) {
 		const { GEOKEY, alerts } = setup(html);
-		const keyboard = new GEOKEY({ check: null, field: "f", type: 1 });
-		assert.equal(alerts.length, 1, html);
-		assert.equal(keyboard.info(), null, html);
+		assert.throws(() => new GEOKEY({ check: null, field: "f", type: 1 }), { name: "TypeError", message: `GEOKEY: "f" matches ${tag}. Each field must be a <textarea> or a text <input>.` }, html);
+		assert.equal(alerts.length, 0, html);
 	}
 });
 
 test("a selector that also matches a non-text element is rejected", () => {
 	const { GEOKEY, document, alerts } = page();
 	document.body.insertAdjacentHTML("beforeend", '<div class="ka"></div>');
-	new GEOKEY({ check: null, field: ".ka", type: 1 });
 
-	assert.equal(alerts.length, 1);
+	assert.throws(() => new GEOKEY({ check: null, field: ".ka", type: 1 }), { name: "TypeError", message: /"\.ka" matches <div>/ });
+	assert.equal(alerts.length, 0);
 });
 
 test("leaves read-only and disabled fields alone", () => {
