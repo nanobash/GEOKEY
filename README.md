@@ -1,6 +1,6 @@
 # GEOKEY
 
-[![CI](https://github.com/nanobash/GEOKEY/actions/workflows/ci.yml/badge.svg)](https://github.com/nanobash/GEOKEY/actions/workflows/ci.yml)
+[![CI](https://github.com/nanobash/GEOKEY/actions/workflows/ci.yaml/badge.svg)](https://github.com/nanobash/GEOKEY/actions/workflows/ci.yaml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **Georgian keyboard for web text fields.** Type Georgian on an ordinary Latin keyboard in all three Georgian alphabets, and convert text between them. A single JavaScript file with no dependencies.
