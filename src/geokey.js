@@ -1,5 +1,5 @@
 /*
- * Georgian Keyboard 1.0 ( 1 Mkhedruli , 2 Asomtavruli , 3 Nuskhuri )
+ * Georgian Keyboard 1.1.0 ( 1 Mkhedruli , 2 Asomtavruli , 3 Nuskhuri )
  *
  * The MIT License (MIT)
  *
