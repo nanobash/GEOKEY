@@ -7,7 +7,9 @@
     "src"
   ],
   "scripts": {
+    "build": "npm run build:css && npm run fingerprint",
     "build:css": "tailwindcss -i demo/input.css -o demo/styles.css --minify",
+    "fingerprint": "node scripts/fingerprint.js",
     "test": "node --test \"test/**/*.test.js\""
   },
   "keywords": [

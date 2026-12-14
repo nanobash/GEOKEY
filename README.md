@@ -197,13 +197,18 @@ npm install
 npm test
 ```
 
-The demo page (`index.html`) is styled with [Tailwind CSS](https://tailwindcss.com). After changing its classes, rebuild the stylesheet and commit `demo/styles.css`:
+The demo page (`index.html`) is styled with [Tailwind CSS](https://tailwindcss.com). After changing the page, its classes or `src/geokey.js`, run the build and commit what it changes:
 
 ```sh
-npm run build:css
+npm run build
 ```
 
-CI runs the tests on every pull request and fails if `demo/styles.css` doesn't match `index.html`.
+It does two things:
+
+- Rebuilds `demo/styles.css` from the classes used in `index.html`.
+- Updates the fingerprints in `index.html` (`styles.css?v=…`, `geokey.js?v=…`). They change whenever a file's content changes, so visitors' browsers fetch the new version instead of reusing a cached one.
+
+CI runs the tests on Node 22, 24 and 26 for every pull request, and fails if `demo/styles.css` or the fingerprints are out of date.
 
 ## License
 
