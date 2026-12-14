@@ -68,7 +68,7 @@ If the options are wrong (nothing found for `field` or `chbox`, a `field` that i
 
 ## Keyboard layout
 
-GEOKEY follows the standard Georgian layout: each Latin key types the Georgian letter that sounds like it, and <kbd>Shift</kbd> gives a second letter on some keys (`t` ტ, `T` თ). Caps Lock works like Shift, and Shift with Caps Lock on gives the lowercase key. Keys not listed here type normally, and shortcuts with Ctrl, Cmd or Alt are never intercepted.
+GEOKEY follows the standard Georgian layout: each Latin key types the Georgian letter that sounds like it, and <kbd>Shift</kbd> gives a second letter on some keys (`t` ტ, `T` თ). Caps Lock works like Shift, and Shift with Caps Lock on gives the lowercase key. Keys not listed here type normally, and shortcuts with Ctrl, Cmd or Alt are never intercepted. Read-only and disabled fields are left alone.
 
 | Key | Mkhedruli | Asomtavruli | Nuskhuri |
 | --- | --- | --- | --- |

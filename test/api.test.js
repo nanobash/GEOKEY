@@ -183,3 +183,29 @@ test("a selector that also matches a non-text element is rejected", () => {
 
 	assert.equal(alerts.length, 1);
 });
+
+test("leaves read-only and disabled fields alone", () => {
+	for (const attr of ["readonly", "disabled"]) {
+		const { window, document, GEOKEY } = setup(`<input type="checkbox" id="box" checked><textarea id="f" ${attr}>locked</textarea>`);
+		new GEOKEY({ check: true, chbox: "box", field: "f", type: 1 });
+		const f = document.getElementById("f");
+
+		assert.equal(press(window, f, KEY_A), false, `${attr}: key not taken over`);
+		assert.equal(press(window, f, BACKTICK), false, `${attr}: backtick not taken over`);
+		assert.equal(f.value, "locked", attr);
+		assert.equal(document.getElementById("box").checked, true, `${attr}: checkbox untouched`);
+	}
+});
+
+test("a field locked or unlocked after setup is handled", () => {
+	const { window, GEOKEY, field } = page();
+	new GEOKEY({ check: null, field: "field", type: 1 });
+
+	field.readOnly = true;
+	assert.equal(press(window, field, KEY_A), false);
+	assert.equal(field.value, "");
+
+	field.readOnly = false;
+	type(window, field, "a");
+	assert.equal(field.value, "ა");
+});

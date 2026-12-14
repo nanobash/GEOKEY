@@ -343,6 +343,12 @@
 						return;
 					}
 
+					// Leave locked fields alone. Checked on every key, because a field
+					// can become read-only or disabled after setup.
+					if (elem.readOnly || elem.disabled) {
+						return;
+					}
+
 					// Leave keyboard shortcuts alone: Ctrl (Windows/Linux), Cmd (macOS), Alt/Option.
 					if (e.ctrlKey || e.metaKey || e.altKey) {
 						return;
