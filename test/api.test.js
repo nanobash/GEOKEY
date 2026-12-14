@@ -1,0 +1,139 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { setup, press, type } = require("./helpers");
+
+const KEY_A = 65, BACKTICK = 192;
+
+function page() {
+	const env = setup('<input type="checkbox" id="box" checked><textarea id="field" class="ka"></textarea><input id="title" class="ka">');
+	env.field = env.document.getElementById("field");
+	env.title = env.document.getElementById("title");
+	env.box = env.document.getElementById("box");
+	return env;
+}
+
+test("works without new", () => {
+	const { window, GEOKEY, field, alerts } = page();
+	const keyboard = GEOKEY({ check: null, field: "field", type: 1 });
+
+	assert.ok(keyboard instanceof GEOKEY);
+	type(window, field, "a");
+	assert.equal(field.value, "ა");
+	assert.equal(alerts.length, 0);
+});
+
+test("info() returns null when setup failed", () => {
+	const { GEOKEY, alerts } = page();
+	const keyboard = new GEOKEY({ check: null, field: "missing", type: 1 });
+
+	assert.equal(keyboard.info(), null);
+	assert.equal(alerts.length, 1);
+});
+
+test("disable() pauses the keyboard and enable() resumes it", () => {
+	const { window, GEOKEY, field, box } = page();
+	const keyboard = new GEOKEY({ check: true, chbox: "box", field: "field", type: 1 });
+
+	assert.equal(keyboard.disable(), keyboard, "returns the instance");
+	assert.equal(press(window, field, KEY_A), false);
+	assert.equal(press(window, field, BACKTICK), false, "backtick is ignored too");
+	assert.equal(box.checked, true);
+	assert.equal(field.value, "");
+
+	assert.equal(keyboard.enable(), keyboard);
+	type(window, field, "a");
+	assert.equal(field.value, "ა");
+});
+
+test("destroy() removes the keyboard for good", () => {
+	const { window, GEOKEY, field } = page();
+	const keyboard = new GEOKEY({ check: null, field: "field", type: 1 });
+
+	assert.equal(keyboard.destroy(), keyboard);
+	assert.equal(press(window, field, KEY_A), false);
+
+	keyboard.enable();
+	assert.equal(press(window, field, KEY_A), false, "enable() can't bring it back");
+	assert.equal(field.value, "");
+});
+
+test("enable() does nothing when setup failed", () => {
+	const { window, GEOKEY, field } = page();
+	const keyboard = new GEOKEY({ check: null, field: "missing", type: 1 });
+
+	keyboard.enable();
+	assert.equal(press(window, field, KEY_A), false);
+});
+
+test("field accepts an element", () => {
+	const { window, GEOKEY, field, alerts } = page();
+	new GEOKEY({ check: null, field, type: 1 });
+
+	type(window, field, "a");
+	assert.equal(field.value, "ა");
+	assert.equal(alerts.length, 0);
+});
+
+test("field accepts a CSS selector and uses every match", () => {
+	const { window, GEOKEY, field, title } = page();
+	new GEOKEY({ check: null, field: ".ka", type: 1 });
+
+	type(window, field, "a");
+	type(window, title, "b");
+	assert.equal(field.value, "ა");
+	assert.equal(title.value, "ბ");
+});
+
+test("field arrays can mix IDs, elements and selectors", () => {
+	const { window, GEOKEY, document, field, title } = page();
+	document.body.insertAdjacentHTML("beforeend", '<textarea name="notes"></textarea>');
+	const notes = document.querySelector("[name=notes]");
+	new GEOKEY({ check: null, field: ["field", title, "[name=notes]"], type: 1 });
+
+	for (const element of [field, title, notes]) {
+		type(window, element, "a");
+		assert.equal(element.value, "ა");
+	}
+});
+
+test("an ID wins over a selector with the same text", () => {
+	const { window, GEOKEY, document } = page();
+	document.body.insertAdjacentHTML("beforeend", '<textarea id="textarea"></textarea><textarea></textarea>');
+	const [byId, other] = document.querySelectorAll("textarea:not(.ka)");
+	new GEOKEY({ check: null, field: "textarea", type: 1 });
+
+	type(window, byId, "a");
+	type(window, other, "a");
+	assert.equal(byId.value, "ა");
+	assert.equal(other.value, "", "the other textarea is untouched");
+});
+
+test("chbox accepts an element", () => {
+	const { window, GEOKEY, field, box } = page();
+	new GEOKEY({ check: true, chbox: box, field: "field", type: 1 });
+
+	box.checked = false;
+	assert.equal(press(window, field, KEY_A), false);
+	box.checked = true;
+	type(window, field, "a");
+	assert.equal(field.value, "ა");
+});
+
+test("check: false no longer needs a chbox", () => {
+	const { window, GEOKEY, field, alerts } = page();
+	new GEOKEY({ check: false, field: "field", type: 1 });
+
+	type(window, field, "a");
+	assert.equal(field.value, "ა");
+	assert.equal(alerts.length, 0);
+});
+
+test("rejects fields and selectors that match nothing", () => {
+	for (const field of [".nothing", "", [], ["field", "missing"], "[[bad selector", 42]) {
+		const { GEOKEY, alerts } = page();
+		new GEOKEY({ check: null, field, type: 1 });
+		assert.equal(alerts.length, 1, JSON.stringify(field));
+	}
+});

@@ -140,9 +140,7 @@ new GEOKEY({ "check": true, "chbox": "nuskhuri-toggle", "field": "nuskhuri-field
 			return;
 		}
 
-		keyboard.transcript(input.value, Number(source), Number(target), function (result) {
-			output.textContent = result;
-		});
+		output.textContent = keyboard.transcript(input.value, Number(source), Number(target));
 	}
 
 	document.getElementById("convert-swap").addEventListener("click", function () {
