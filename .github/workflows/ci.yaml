@@ -7,10 +7,13 @@ on:
 
 jobs:
   test:
+    name: Tests (Node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node-version: [22, 24]
+        # Every Node.js LTS line that is still supported. Drop 22 after it
+        # reaches end of life on 2027-04-30.
+        node-version: [22, 24, 26]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
