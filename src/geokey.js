@@ -30,16 +30,21 @@
 
 	var GEOKEY = window.GEOKEY = function(object) {
 
+		// Works with or without "new".
+		if (!(this instanceof GEOKEY)) {
+			return new GEOKEY(object);
+		}
+
 		var msg = {
-			"config" : "Initialization\n{\n\t\"check\" : true/false (boolean),\n\t\"chbox\" : checkboxID (string),\n\t\"field\" : fieldID (string),\n\t\"type\" : 1/2/3 (integer)\n}",
+			"config" : "Initialization\n{\n\t\"check\" : true/false/null,\n\t\"chbox\" : checkbox ID, element or selector (needed when check is true),\n\t\"field\" : field ID, element or selector, or an array of them,\n\t\"type\" : 1/2/3 (integer)\n}",
 			"invBoxID" : "Invalid Checkbox ID Parameter ! !",
 			"invFieldID" : "Invalid Field ID Parameter !",
 			"invTypeNum" : "1 : Mkhedruli\n2 : Asomtavruli\n3 : Nuskhuri",
-			"TransConfig" : "Text,0/1/2/3,1/2/3,Function(Results)\n\nWhere :\n\n0 : English\n1 : Mkhedruli\n2 : Asomtavruli\n3 : Nuskhuri",
+			"TransConfig" : "Text,0/1/2/3,1/2/3/4,[Function(Results)]\n\nFrom :\n0 : Latin keys\n1 : Mkhedruli\n2 : Asomtavruli\n3 : Nuskhuri\n\nTo :\n1 : Mkhedruli\n2 : Asomtavruli\n3 : Nuskhuri\n4 : Latin keys",
 			"success" : "Framework Has Been Successfully Loaded !"
 		};
 
-		var _this = this, check = null, chbox = null, field = null, type = null, chars = {
+		var _this = this, check = null, box = null, fields = [], listeners = [], enabled = false, type = null, chars = {
 			1 : {
 				"title" : "Mkhedruli",
 				"lang" : "ka_mkhedruli",
@@ -73,29 +78,71 @@
 			};
 		}
 
-		function transcriptCore(text, from, to, fn) {
-			var result = "", index = 0;
+		function listen(elem, name, handler) {
+			if (elem.addEventListener) {
+				elem.addEventListener(name, handler, false);
+			} else {
+				elem.attachEvent("on" + name, handler);
+			}
+		}
 
-			if (to == 4) {
+		function unlisten(elem, name, handler) {
+			if (elem.removeEventListener) {
+				elem.removeEventListener(name, handler, false);
+			} else {
+				elem.detachEvent("on" + name, handler);
+			}
+		}
+
+		// Finds elements from an element, an ID or a CSS selector (IDs are tried first).
+		function resolve(target) {
+			var found;
+
+			if (target && target.nodeType === 1) {
+				return [target];
+			}
+
+			if (_this.type(target) !== "string" || target === "") {
+				return [];
+			}
+
+			found = document.getElementById(target);
+			if (found !== null) {
+				return [found];
+			}
+
+			try {
+				return Array.prototype.slice.call(document.querySelectorAll(target));
+			} catch (err) {
+				return [];
+			}
+		}
+
+		function isWhole(n) {
+			return _this.type(n) === "number" && Math.floor(n) === n;
+		}
+
+		function transcriptCore(text, from, to) {
+			var result = "", index = 0, i;
+
+			if (to === 4) {
 				from = (_this.type(chars[from]) === "undefined") ? 1 : from;
 
-				for (var i = 0; i < text.length; i++) {
+				for (i = 0; i < text.length; i++) {
 					var ch = chars[from]["alphabet"][text[i].charCodeAt(0) - chars[from]["level"]];
 					result += (_this.type(ch) !== "undefined" ) ? ch : text[i];
 				}
 
-				fn.call(_this, result);
-
-				return;
+				return result;
 			}
 
-			for (var i = 0; i < text.length; i++) {
-				(from !== 0 ) ? index = chars[4](from).indexOf(text[i]) : index = chars[to]["alphabet"].indexOf(text[i]);
+			for (i = 0; i < text.length; i++) {
+				index = (from !== 0) ? chars[4](from).indexOf(text[i]) : chars[to]["alphabet"].indexOf(text[i]);
 
-				(index === -1 ) ? result += text[i] : result += (String.fromCharCode(chars[to]["level"] + index));
+				result += (index === -1) ? text[i] : String.fromCharCode(chars[to]["level"] + index);
 			}
 
-			fn.call(_this, result);
+			return result;
 		}
 
 
@@ -103,40 +150,64 @@
 			return /^.\w+\s(\w+).$/.exec(Object.prototype.toString.call(arguments[0]))[1].toLowerCase();
 		};
 
+		// Converts text between alphabets and returns it. The callback is optional
+		// and kept for compatibility: it receives the same result.
 		this.transcript = function(text, from, to, fn) {
-			if (arguments.length !== 4 || this.type(text) !== "string" || this.type(from) !== "number" || from < 0 || from > 3 || this.type(to) !== "number" || to < 1 || to > 4 || this.type(fn) !== "function") {
+			var result;
+
+			if (arguments.length < 3 || arguments.length > 4 || this.type(text) !== "string" || !isWhole(from) || from < 0 || from > 3 || !isWhole(to) || to < 1 || to > 4 || (arguments.length === 4 && this.type(fn) !== "function")) {
 				notify(msg.TransConfig);
 				return;
 			}
 
-			switch ( from ) {
-				case 1:
-					return transcriptCore(text, 1, to, fn);
-					break;
-				case 2:
-					return transcriptCore(text, 2, to, fn);
-					break;
-				case 3:
-					return transcriptCore(text, 3, to, fn);
-				default:
-					return transcriptCore(text, 0, to, fn);
+			result = transcriptCore(text, from, to);
+
+			if (fn) {
+				fn.call(_this, result);
 			}
+
+			return result;
 		};
 
 		this.on = function(elem, type, fn) {
-			if (elem.addEventListener) {
-				elem.addEventListener(type, bind(this, fn), false);
-			} else {
-				elem.attachEvent("on" + type, bind(this, fn));
-			}
+			listen(elem, type, bind(this, fn));
 		};
 
+		// Describes the instance, or returns null if setup failed.
 		this.info = function() {
+			if (type === null) {
+				return null;
+			}
+
 			return {
 				"title" : chars[type]["title"],
 				"lang" : chars[type]["lang"],
 				"type" : type
 			};
+		};
+
+		// Turns the keyboard back on after disable(). Does nothing after destroy().
+		this.enable = function() {
+			if (listeners.length > 0) {
+				enabled = true;
+			}
+			return this;
+		};
+
+		// Pauses the keyboard: keys type normally until enable() is called.
+		this.disable = function() {
+			enabled = false;
+			return this;
+		};
+
+		// Removes the keyboard from its fields for good.
+		this.destroy = function() {
+			for (var i = 0; i < listeners.length; i++) {
+				unlisten(listeners[i].elem, "keydown", listeners[i].handler);
+			}
+			listeners = [];
+			enabled = false;
+			return this;
 		};
 
 		function notify(msg) {
@@ -145,56 +216,54 @@
 		}
 
 		function assemble(object) {
-			if (_this.type(object) !== "object" || !object.hasOwnProperty("check") || !object.hasOwnProperty("field") || !object.hasOwnProperty("type") || (_this.type(object.check) !== "null" && !object.hasOwnProperty("chbox") )) {
+			var targets, found, i;
+
+			if (_this.type(object) !== "object" || !object.hasOwnProperty("check") || !object.hasOwnProperty("field") || !object.hasOwnProperty("type")) {
 				notify(msg.config);
 				return false;
 			}
 
-			if (_this.type(object.check) !== "boolean") {
-				if (_this.type(object.check) !== "null") {
-					notify(msg.config);
-					return false;
-				}
+			if (object.check !== true && object.check !== false && object.check !== null) {
+				notify(msg.config);
+				return false;
 			}
 
 			check = object.check;
 
-			if (check !== null) {
-				if (_this.type(object.chbox) !== "string" || (_this.type(object.field) !== "string" && _this.type(object.field) !== "array")) {
-					notify(msg.config);
-					return false;
-				}
+			// Only check: true uses a checkbox; false and null are always on.
+			if (check === true) {
+				box = resolve(object.chbox)[0] || null;
 
-				if (check && document.getElementById(object.chbox) === null) {
+				if (box === null) {
 					notify(msg.invBoxID);
 					return false;
 				}
-
-				chbox = object.chbox;
 			}
 
-			if (_this.type(object.field) === "string") {
-				if (document.getElementById(object.field) === null) {
+			targets = (_this.type(object.field) === "array") ? object.field : [object.field];
+
+			if (targets.length === 0) {
+				notify(msg.invFieldID);
+				return false;
+			}
+
+			for (i = 0; i < targets.length; i++) {
+				found = resolve(targets[i]);
+
+				if (found.length === 0) {
 					notify(msg.invFieldID);
 					return false;
 				}
-			} else if (_this.type(object.field) === "array") {
-				for (var i = 0; i < object.field.length; i++) {
-					if (document.getElementById(object.field[i]) === null) {
-						notify(msg.invFieldID);
-						return false;
-					}
-				}
-			}
 
-			field = object.field;
+				fields = fields.concat(found);
+			}
 
 			if (_this.type(object.type) !== "number") {
 				notify(msg.config);
 				return false;
 			}
 
-			if (object.type < 1 || object.type > 3) {
+			if (object.type !== 1 && object.type !== 2 && object.type !== 3) {
 				notify(msg.invTypeNum);
 				return false;
 			}
@@ -209,8 +278,8 @@
 			return e.which || e.keyCode;
 		}
 
-		function frameInto(char, fieldId) {
-			var elem = document.getElementById(fieldId), pos = 0, event;
+		function frameInto(char, elem) {
+			var pos = 0, event;
 
 			elem.focus();
 
@@ -241,13 +310,13 @@
 		function execute() {
 			var capsLock = false;
 
-			if (_this.type(field) !== "array") {
-				field = [field];
-			}
-
-			for (var i = 0; i < field.length; i++) (function(fieldId) {
-				_this.on(document.getElementById(fieldId), "keydown", function(e) {
+			for (var i = 0; i < fields.length; i++) (function(elem) {
+				var handler = bind(_this, function(e) {
 					var key = keyNum(e), origin = String.fromCharCode(key), index = 0, shift = !!e.shiftKey, caps;
+
+					if (!enabled) {
+						return;
+					}
 
 					// Leave keyboard shortcuts alone: Ctrl (Windows/Linux), Cmd (macOS), Alt/Option.
 					if (e.ctrlKey || e.metaKey || e.altKey) {
@@ -262,34 +331,35 @@
 					// counting key presses breaks if Caps Lock was on before focus.
 					caps = e.getModifierState ? e.getModifierState("CapsLock") : capsLock;
 
-					if (key === 192) {
-						if (check) {
-							e.preventDefault();
-							(document.getElementById(chbox).checked ) ? document.getElementById(chbox).checked = false : document.getElementById(chbox).checked = true;
-						}
+					if (key === 192 && check) {
+						e.preventDefault();
+						box.checked = !box.checked;
 					}
 
-					if (check && !document.getElementById(chbox).checked) {
+					if (check && !box.checked) {
 						return;
 					}
 
 					// Shift inverts Caps Lock, like a normal keyboard.
 					origin = (shift !== caps) ? origin.toUpperCase() : origin.toLowerCase();
 
-					if (chars[type]["alphabet"].indexOf(origin) === -1) {
+					index = chars[type]["alphabet"].indexOf(origin);
+
+					if (index === -1) {
 						return;
 					}
 
-					index = chars[type]["alphabet"].indexOf(origin);
-
 					if (key >= 65 && key <= 90) {
 						e.preventDefault();
-						frameInto(String.fromCharCode(chars[type]["level"] + index), fieldId);
+						frameInto(String.fromCharCode(chars[type]["level"] + index), elem);
 					}
-
-					return;
 				});
-			})(field[i]);
+
+				listen(elem, "keydown", handler);
+				listeners.push({ "elem" : elem, "handler" : handler });
+			})(fields[i]);
+
+			enabled = true;
 		}
 
 		if (!assemble(object)) {

@@ -38,25 +38,33 @@ Typing `gamarjoba` in the textarea now gives **გამარჯობა**. Un
 | Key | Value | Description |
 | --- | --- | --- |
 | `type` | `1`, `2` or `3` | The alphabet to type: `1` Mkhedruli, `2` Asomtavruli, `3` Nuskhuri. |
-| `field` | ID, or array of IDs | The `<input>` or `<textarea>` to type into. Pass an array to use one keyboard for several fields. |
+| `field` | ID, element, CSS selector, or an array of them | The `<input>` or `<textarea>` to type into. A selector uses every field it matches. Pass an array to use one keyboard for several fields. |
 | `check` | `true`, `false` or `null` | Whether a checkbox switches the keyboard on and off (see below). |
-| `chbox` | ID | The checkbox's ID. Needed when `check` is `true` or `false`. |
+| `chbox` | ID, element or CSS selector | The checkbox. Needed only when `check` is `true`. |
 
 What `check` does:
 
 | `check` | Checkbox | Keyboard |
 | --- | --- | --- |
 | `true` | Must exist on the page. | On while the checkbox is ticked. <kbd>`</kbd> in the field toggles it. |
-| `false` | ID still needed, but not used. | Always on. |
-| `null` | Not needed; leave out `chbox`. | Always on. |
+| `false` or `null` | Not needed; leave out `chbox`. | Always on. |
 
-Several fields with no checkbox:
+A string is looked up as an ID first, then as a CSS selector, so existing code that passes IDs keeps working. Some examples:
 
 ```js
+// Several fields, no checkbox
 new GEOKEY({ check: null, field: ["subject", "message"], type: 1 });
+
+// Every field with the class "georgian"
+new GEOKEY({ check: null, field: ".georgian", type: 1 });
+
+// Elements you already have
+new GEOKEY({ check: true, chbox: toggleElement, field: textareaElement, type: 1 });
 ```
 
-If the options are wrong (a missing ID, an unknown `type`), GEOKEY shows an alert explaining what it expects and doesn't attach.
+`new` is optional: `GEOKEY({ ... })` works the same.
+
+If the options are wrong (nothing found for `field` or `chbox`, an unknown `type`), GEOKEY shows an alert explaining what it expects and doesn't attach.
 
 ## Keyboard layout
 
@@ -121,21 +129,18 @@ The last seven exist only in Mkhedruli. In Asomtavruli and Nuskhuri those keys t
 
 ## API
 
-### `transcript(text, from, to, callback)`
+### `transcript(text, from, to[, callback])`
 
-Converts text between alphabets and passes the result to `callback`. The conversion is immediate (not asynchronous).
+Converts text between alphabets and returns the result.
 
 ```js
 var keyboard = new GEOKEY({ check: null, field: "message", type: 1 });
 
-keyboard.transcript("saqarTvelo", 0, 1, function (result) {
-  console.log(result); // "საქართველო"
-});
-
-keyboard.transcript("საქართველო", 1, 3, function (result) {
-  console.log(result); // "ⴑⴀⴕⴀⴐⴇⴅⴄⴊⴍ"
-});
+keyboard.transcript("saqarTvelo", 0, 1); // "საქართველო"
+keyboard.transcript("საქართველო", 1, 3); // "ⴑⴀⴕⴀⴐⴇⴅⴄⴊⴍ"
 ```
+
+The `callback` is optional and still supported for older code: it receives the same result, straight away.
 
 | Code | `from` | `to` |
 | --- | --- | --- |
@@ -145,7 +150,7 @@ keyboard.transcript("საქართველო", 1, 3, function (result) {
 | `3` | Nuskhuri | Nuskhuri |
 | `4` | — | Latin keys |
 
-"Latin keys" means the keys from the layout table above, so `saqarTvelo` ↔ საქართველო. Characters with no match (spaces, digits, punctuation) are kept as they are. All four arguments are required.
+"Latin keys" means the keys from the layout table above, so `saqarTvelo` ↔ საქართველო. Characters with no match (spaces, digits, punctuation) are kept as they are. If the arguments are invalid, it shows an alert and returns `undefined`.
 
 ### `info()`
 
@@ -155,15 +160,27 @@ Describes the instance:
 keyboard.info(); // { title: "Mkhedruli", lang: "ka_mkhedruli", type: 1 }
 ```
 
+Returns `null` if setup failed (for example, the field wasn't found).
+
+### `disable()`, `enable()` and `destroy()`
+
+Switch the keyboard from your own code, with or without a checkbox:
+
+```js
+keyboard.disable(); // keys type Latin letters until enable()
+keyboard.enable();  // Georgian again
+keyboard.destroy(); // detach from the fields for good, e.g. before removing them
+```
+
+`disable()` pauses the keyboard completely, including the <kbd>`</kbd> toggle. With `check: true`, the keyboard types Georgian only while it's enabled *and* the checkbox is ticked. All three return the instance, so they can be chained.
+
 ### `on(element, event, handler)`
 
 Adds an event listener with `this` set to the GEOKEY instance. Handy for wiring up a button:
 
 ```js
 keyboard.on(document.getElementById("convert"), "click", function () {
-  this.transcript(input.value, 0, 1, function (result) {
-    output.textContent = result;
-  });
+  output.textContent = this.transcript(input.value, 0, 1);
 });
 ```
 

@@ -52,11 +52,23 @@ test("rejects bad arguments with an alert and no callback", () => {
 	let called = false;
 	const done = () => { called = true; };
 
-	geokey.transcript("text", 5, MKHEDRULI, done);
+	assert.equal(geokey.transcript("text", 5, MKHEDRULI, done), undefined);
 	geokey.transcript("text", LATIN, 0, done);
+	geokey.transcript("text", LATIN, 1.5, done);
 	geokey.transcript(42, LATIN, MKHEDRULI, done);
-	geokey.transcript("text", LATIN, MKHEDRULI);
+	geokey.transcript("text", LATIN);
+	geokey.transcript("text", LATIN, MKHEDRULI, "not a function");
 
 	assert.equal(called, false);
-	assert.equal(alerts.length, 4);
+	assert.equal(alerts.length, 6);
+});
+
+test("returns the result, with or without a callback", () => {
+	const { geokey, alerts } = instance();
+	let fromCallback;
+
+	assert.equal(geokey.transcript("gamarjoba", LATIN, MKHEDRULI), "გამარჯობა");
+	assert.equal(geokey.transcript("gamarjoba", LATIN, NUSKHURI, (value) => { fromCallback = value; }), "ⴂⴀⴋⴀⴐⴟⴍⴁⴀ");
+	assert.equal(fromCallback, "ⴂⴀⴋⴀⴐⴟⴍⴁⴀ");
+	assert.equal(alerts.length, 0);
 });
