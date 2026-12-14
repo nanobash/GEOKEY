@@ -1,6 +1,6 @@
 {
   "name": "geokey",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "description": "Georgian keyboard for web text fields: Mkhedruli, Asomtavruli and Nuskhuri, with text transliteration",
   "main": "src/geokey.js",
   "files": [
