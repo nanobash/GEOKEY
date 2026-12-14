@@ -15,6 +15,7 @@ The first update since 2014. Code written for 1.0 keeps working, but the file ha
 - `info()` returns `null` after a failed setup instead of throwing. ([#7])
 - `transcript()` rejects non-integer codes such as `1.5` with the usual alert instead of crashing. ([#7])
 - A field named more than once, for example by ID and by a selector, is attached once. It used to type every letter twice. ([#14])
+- Read-only and disabled fields are left alone. GEOKEY used to type into read-only fields, changing text that was meant to be locked. ([#15])
 
 ### Added
 
@@ -59,3 +60,4 @@ The first release: a Georgian keyboard for Mkhedruli, Asomtavruli and Nuskhuri, 
 [#12]: https://github.com/nanobash/GEOKEY/pull/12
 [#13]: https://github.com/nanobash/GEOKEY/pull/13
 [#14]: https://github.com/nanobash/GEOKEY/pull/14
+[#15]: https://github.com/nanobash/GEOKEY/pull/15
