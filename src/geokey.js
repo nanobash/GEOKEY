@@ -35,15 +35,6 @@
 			return new GEOKEY(object);
 		}
 
-		var msg = {
-			"config" : "Initialization\n{\n\t\"check\" : true/false/null,\n\t\"chbox\" : checkbox ID, element or selector (needed when check is true),\n\t\"field\" : field ID, element or selector, or an array of them,\n\t\"type\" : 1/2/3 (integer)\n}",
-			"invBoxID" : "Invalid Checkbox ID Parameter ! !",
-			"invFieldID" : "Invalid Field Parameter !\n\nEach field must exist and be a <textarea> or a text <input>.",
-			"invTypeNum" : "1 : Mkhedruli\n2 : Asomtavruli\n3 : Nuskhuri",
-			"TransConfig" : "Text,0/1/2/3,1/2/3/4,[Function(Results)]\n\nFrom :\n0 : Latin keys\n1 : Mkhedruli\n2 : Asomtavruli\n3 : Nuskhuri\n\nTo :\n1 : Mkhedruli\n2 : Asomtavruli\n3 : Nuskhuri\n4 : Latin keys",
-			"success" : "Framework Has Been Successfully Loaded !"
-		};
-
 		var _this = this, check = null, box = null, fields = [], listeners = [], enabled = false, type = null, chars = {
 			1 : {
 				"title" : "Mkhedruli",
@@ -169,9 +160,12 @@
 		this.transcript = function(text, from, to, fn) {
 			var result;
 
-			if (arguments.length < 3 || arguments.length > 4 || this.type(text) !== "string" || !isWhole(from) || from < 0 || from > 3 || !isWhole(to) || to < 1 || to > 4 || (arguments.length === 4 && this.type(fn) !== "function")) {
-				notify(msg.TransConfig);
-				return;
+			if (arguments.length < 3 || arguments.length > 4 || this.type(text) !== "string" || (arguments.length === 4 && this.type(fn) !== "function")) {
+				throw new TypeError("GEOKEY: transcript(text, from, to[, callback]) needs a string and two alphabet codes; the callback is optional and must be a function.");
+			}
+
+			if (!isWhole(from) || from < 0 || from > 3 || !isWhole(to) || to < 1 || to > 4) {
+				throw new RangeError("GEOKEY: transcript() converts from 0-3 to 1-4 (0 and 4: Latin keys, 1: Mkhedruli, 2: Asomtavruli, 3: Nuskhuri).");
 			}
 
 			result = transcriptCore(text, from, to);
@@ -187,12 +181,8 @@
 			listen(elem, type, bind(this, fn));
 		};
 
-		// Describes the instance, or returns null if setup failed.
+		// Describes the instance.
 		this.info = function() {
-			if (type === null) {
-				return null;
-			}
-
 			return {
 				"title" : chars[type]["title"],
 				"lang" : chars[type]["lang"],
@@ -224,22 +214,20 @@
 			return this;
 		};
 
-		function notify(msg) {
-			console.log(msg);
-			alert(msg);
+		// Names an option's value in an error message.
+		function describe(target) {
+			return (_this.type(target) === "string") ? "\"" + target + "\"" : String(target);
 		}
 
 		function assemble(object) {
 			var targets, found, i, j;
 
 			if (_this.type(object) !== "object" || !object.hasOwnProperty("check") || !object.hasOwnProperty("field") || !object.hasOwnProperty("type")) {
-				notify(msg.config);
-				return false;
+				throw new TypeError("GEOKEY: options must be an object with \"check\", \"field\" and \"type\", plus \"chbox\" when check is true.");
 			}
 
 			if (object.check !== true && object.check !== false && object.check !== null) {
-				notify(msg.config);
-				return false;
+				throw new TypeError("GEOKEY: \"check\" must be true, false or null.");
 			}
 
 			check = object.check;
@@ -249,30 +237,26 @@
 				box = resolve(object.chbox)[0] || null;
 
 				if (box === null) {
-					notify(msg.invBoxID);
-					return false;
+					throw new TypeError("GEOKEY: no checkbox found for \"chbox\" " + describe(object.chbox) + ". It's needed when check is true.");
 				}
 			}
 
 			targets = (_this.type(object.field) === "array") ? object.field : [object.field];
 
 			if (targets.length === 0) {
-				notify(msg.invFieldID);
-				return false;
+				throw new TypeError("GEOKEY: \"field\" is an empty list.");
 			}
 
 			for (i = 0; i < targets.length; i++) {
 				found = resolve(targets[i]);
 
 				if (found.length === 0) {
-					notify(msg.invFieldID);
-					return false;
+					throw new TypeError("GEOKEY: no field found for " + describe(targets[i]) + ".");
 				}
 
 				for (j = 0; j < found.length; j++) {
 					if (!isTextField(found[j])) {
-						notify(msg.invFieldID);
-						return false;
+						throw new TypeError("GEOKEY: " + describe(targets[i]) + " matches <" + found[j].tagName.toLowerCase() + (found[j].tagName.toLowerCase() === "input" ? " type=\"" + found[j].type + "\"" : "") + ">. Each field must be a <textarea> or a text <input>.");
 					}
 
 					// The same field can be named twice (e.g. by ID and by selector);
@@ -283,19 +267,11 @@
 				}
 			}
 
-			if (_this.type(object.type) !== "number") {
-				notify(msg.config);
-				return false;
-			}
-
 			if (object.type !== 1 && object.type !== 2 && object.type !== 3) {
-				notify(msg.invTypeNum);
-				return false;
+				throw new RangeError("GEOKEY: \"type\" must be 1 (Mkhedruli), 2 (Asomtavruli) or 3 (Nuskhuri), not " + describe(object.type) + ".");
 			}
 
 			type = object.type;
-
-			return true;
 		}
 
 		function keyNum(e) {
@@ -393,10 +369,8 @@
 			enabled = true;
 		}
 
-		if (!assemble(object)) {
-			return;
-		}
-
+		// Throws if the options are wrong, before anything is attached.
+		assemble(object);
 		execute();
 	};
 })();

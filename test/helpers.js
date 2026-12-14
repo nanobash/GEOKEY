@@ -6,7 +6,8 @@ const { JSDOM, VirtualConsole } = require("jsdom");
 
 const source = fs.readFileSync(path.join(__dirname, "..", "src", "geokey.js"), "utf8");
 
-// Builds a page with the given HTML, loads geokey.js into it and records alerts.
+// Builds a page with the given HTML and loads geokey.js into it. Alerts are
+// recorded so tests can check that GEOKEY never shows one.
 function setup(html = "") {
 	const dom = new JSDOM(`<!DOCTYPE html><body>${html}</body>`, {
 		runScripts: "outside-only",

@@ -118,18 +118,21 @@ test("info() describes the instance", () => {
 	assert.deepEqual({ ...instance.info() }, { title: "Asomtavruli", lang: "ka_asomtavruli", type: 2 });
 });
 
-test("rejects bad configuration with an alert", () => {
+test("rejects bad configuration with an error, not an alert", () => {
+	// The page's own TypeError and RangeError, so match by name.
 	const cases = [
-		{ check: true, chbox: "box", field: "missing", type: 1 },
-		{ check: true, chbox: "missing", field: "field", type: 1 },
-		{ check: true, chbox: "box", field: "field", type: 4 },
-		{ check: "yes", chbox: "box", field: "field", type: 1 },
-		{ field: "field", type: 1 }
+		[{ check: true, chbox: "box", field: "missing", type: 1 }, "TypeError", /no field found for "missing"/],
+		[{ check: true, chbox: "missing", field: "field", type: 1 }, "TypeError", /no checkbox found for "chbox" "missing"/],
+		[{ check: true, chbox: "box", field: "field", type: 4 }, "RangeError", /"type" must be 1 \(Mkhedruli\), 2 \(Asomtavruli\) or 3 \(Nuskhuri\), not 4/],
+		[{ check: true, chbox: "box", field: "field", type: "1" }, "RangeError", /not "1"/],
+		[{ check: "yes", chbox: "box", field: "field", type: 1 }, "TypeError", /"check" must be true, false or null/],
+		[{ field: "field", type: 1 }, "TypeError", /options must be an object/],
+		[undefined, "TypeError", /options must be an object/]
 	];
 
-	for (const config of cases) {
+	for (const [config, name, message] of cases) {
 		const { GEOKEY, alerts } = setup('<input type="checkbox" id="box"><textarea id="field"></textarea>');
-		new GEOKEY(config);
-		assert.equal(alerts.length, 1, JSON.stringify(config));
+		assert.throws(() => new GEOKEY(config), { name, message }, JSON.stringify(config));
+		assert.equal(alerts.length, 0, JSON.stringify(config));
 	}
 });
