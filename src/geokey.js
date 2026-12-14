@@ -38,7 +38,7 @@
 		var msg = {
 			"config" : "Initialization\n{\n\t\"check\" : true/false/null,\n\t\"chbox\" : checkbox ID, element or selector (needed when check is true),\n\t\"field\" : field ID, element or selector, or an array of them,\n\t\"type\" : 1/2/3 (integer)\n}",
 			"invBoxID" : "Invalid Checkbox ID Parameter ! !",
-			"invFieldID" : "Invalid Field ID Parameter !",
+			"invFieldID" : "Invalid Field Parameter !\n\nEach field must exist and be a <textarea> or a text <input>.",
 			"invTypeNum" : "1 : Mkhedruli\n2 : Asomtavruli\n3 : Nuskhuri",
 			"TransConfig" : "Text,0/1/2/3,1/2/3/4,[Function(Results)]\n\nFrom :\n0 : Latin keys\n1 : Mkhedruli\n2 : Asomtavruli\n3 : Nuskhuri\n\nTo :\n1 : Mkhedruli\n2 : Asomtavruli\n3 : Nuskhuri\n4 : Latin keys",
 			"success" : "Framework Has Been Successfully Loaded !"
@@ -92,6 +92,20 @@
 			} else {
 				elem.detachEvent("on" + name, handler);
 			}
+		}
+
+		// Input types that hold free text. Others (checkbox, number, date, ...)
+		// can't take Georgian letters.
+		var TEXT_INPUTS = ["text", "search", "url", "tel", "email", "password"];
+
+		function isTextField(elem) {
+			var tag = elem.tagName.toLowerCase();
+
+			if (tag === "textarea") {
+				return true;
+			}
+
+			return tag === "input" && TEXT_INPUTS.indexOf((elem.type || "text").toLowerCase()) !== -1;
 		}
 
 		// Finds elements from an element, an ID or a CSS selector (IDs are tried first).
@@ -216,7 +230,7 @@
 		}
 
 		function assemble(object) {
-			var targets, found, i;
+			var targets, found, i, j;
 
 			if (_this.type(object) !== "object" || !object.hasOwnProperty("check") || !object.hasOwnProperty("field") || !object.hasOwnProperty("type")) {
 				notify(msg.config);
@@ -255,7 +269,18 @@
 					return false;
 				}
 
-				fields = fields.concat(found);
+				for (j = 0; j < found.length; j++) {
+					if (!isTextField(found[j])) {
+						notify(msg.invFieldID);
+						return false;
+					}
+
+					// The same field can be named twice (e.g. by ID and by selector);
+					// attach once, or every letter would be typed twice.
+					if (fields.indexOf(found[j]) === -1) {
+						fields.push(found[j]);
+					}
+				}
 			}
 
 			if (_this.type(object.type) !== "number") {

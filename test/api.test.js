@@ -137,3 +137,49 @@ test("rejects fields and selectors that match nothing", () => {
 		assert.equal(alerts.length, 1, JSON.stringify(field));
 	}
 });
+
+test("a field named twice is attached once", () => {
+	const { window, GEOKEY, field } = page();
+	new GEOKEY({ check: null, field: ["field", ".ka", field], type: 1 });
+
+	type(window, field, "a");
+	assert.equal(field.value, "ა", "one letter per key, not two");
+});
+
+test("accepts textareas and text-like inputs", () => {
+	for (const html of ['<textarea id="f"></textarea>', '<input id="f">', '<input id="f" type="text">', '<input id="f" type="search">', '<input id="f" type="URL">', '<input id="f" type="tel">']) {
+		const { window, document, GEOKEY, alerts } = setup(html);
+		new GEOKEY({ check: null, field: "f", type: 1 });
+		const f = document.getElementById("f");
+		f.focus();
+		type(window, f, "a");
+		assert.equal(alerts.length, 0, html);
+		assert.equal(f.value, "ა", html);
+	}
+});
+
+test("accepts email and password inputs, as before", () => {
+	for (const html of ['<input id="f" type="email">', '<input id="f" type="password">']) {
+		const { GEOKEY, alerts } = setup(html);
+		const keyboard = new GEOKEY({ check: null, field: "f", type: 1 });
+		assert.equal(alerts.length, 0, html);
+		assert.notEqual(keyboard.info(), null, html);
+	}
+});
+
+test("rejects elements that aren't text fields", () => {
+	for (const html of ['<div id="f"></div>', '<input id="f" type="checkbox">', '<input id="f" type="number">', '<input id="f" type="date">', '<select id="f"></select>', '<button id="f"></button>']) {
+		const { GEOKEY, alerts } = setup(html);
+		const keyboard = new GEOKEY({ check: null, field: "f", type: 1 });
+		assert.equal(alerts.length, 1, html);
+		assert.equal(keyboard.info(), null, html);
+	}
+});
+
+test("a selector that also matches a non-text element is rejected", () => {
+	const { GEOKEY, document, alerts } = page();
+	document.body.insertAdjacentHTML("beforeend", '<div class="ka"></div>');
+	new GEOKEY({ check: null, field: ".ka", type: 1 });
+
+	assert.equal(alerts.length, 1);
+});
