@@ -210,9 +210,15 @@
 		}
 
 		function frameInto(char, fieldId) {
-			var elem = document.getElementById(fieldId), pos = 0;
+			var elem = document.getElementById(fieldId), pos = 0, event;
 
 			elem.focus();
+
+			// Native insertion keeps the browser's undo history (Ctrl/Cmd+Z)
+			// and fires the "input" event on its own.
+			if (document.queryCommandSupported && document.queryCommandSupported("insertText") && document.execCommand("insertText", false, char)) {
+				return;
+			}
 
 			if (elem.selectionStart) {
 				pos = elem.selectionStart;
@@ -221,6 +227,15 @@
 			elem.value = elem.value.substr(0, pos) + char + elem.value.substr(elem.selectionEnd);
 
 			elem.setSelectionRange(pos + char.length, pos + char.length);
+
+			// Let listeners (frameworks, validators) know the value changed.
+			if (typeof Event === "function") {
+				event = new Event("input", { bubbles: true });
+			} else {
+				event = document.createEvent("Event");
+				event.initEvent("input", true, false);
+			}
+			elem.dispatchEvent(event);
 		}
 
 		function execute() {
@@ -232,15 +247,20 @@
 
 			for (var i = 0; i < field.length; i++) (function(fieldId) {
 				_this.on(document.getElementById(fieldId), "keydown", function(e) {
-					var key = keyNum(e), origin = String.fromCharCode(key), index = 0, shift = e.shiftKey ? e.shiftKey : ((key === 16) ? true : false), ctrl = e.ctrlKey ? e.ctrlKey : ((key === 17) ? true : false);
+					var key = keyNum(e), origin = String.fromCharCode(key), index = 0, shift = !!e.shiftKey, caps;
 
-					if (ctrl) {
+					// Leave keyboard shortcuts alone: Ctrl (Windows/Linux), Cmd (macOS), Alt/Option.
+					if (e.ctrlKey || e.metaKey || e.altKey) {
 						return;
 					}
 
 					if (key === 20) {
-						(capsLock ) ? capsLock = false : capsLock = true;
+						capsLock = !capsLock;
 					}
+
+					// Read the real Caps Lock state when the browser can tell us;
+					// counting key presses breaks if Caps Lock was on before focus.
+					caps = e.getModifierState ? e.getModifierState("CapsLock") : capsLock;
 
 					if (key === 192) {
 						if (check) {
@@ -253,7 +273,8 @@
 						return;
 					}
 
-					(shift || capsLock ) ? origin = origin.toUpperCase() : origin = origin.toLowerCase();
+					// Shift inverts Caps Lock, like a normal keyboard.
+					origin = (shift !== caps) ? origin.toUpperCase() : origin.toLowerCase();
 
 					if (chars[type]["alphabet"].indexOf(origin) === -1) {
 						return;
