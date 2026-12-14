@@ -38,7 +38,7 @@ Typing `gamarjoba` in the textarea now gives **გამარჯობა**. Un
 | Key | Value | Description |
 | --- | --- | --- |
 | `type` | `1`, `2` or `3` | The alphabet to type: `1` Mkhedruli, `2` Asomtavruli, `3` Nuskhuri. |
-| `field` | ID, element, CSS selector, or an array of them | The `<input>` or `<textarea>` to type into. A selector uses every field it matches. Pass an array to use one keyboard for several fields. |
+| `field` | ID, element, CSS selector, or an array of them | The `<textarea>` or text `<input>` (`text`, `search`, `url`, `tel`, `email` or `password`) to type into. A selector uses every field it matches. Pass an array to use one keyboard for several fields; a field named twice is attached once. |
 | `check` | `true`, `false` or `null` | Whether a checkbox switches the keyboard on and off (see below). |
 | `chbox` | ID, element or CSS selector | The checkbox. Needed only when `check` is `true`. |
 
@@ -64,7 +64,7 @@ new GEOKEY({ check: true, chbox: toggleElement, field: textareaElement, type: 1 
 
 `new` is optional: `GEOKEY({ ... })` works the same.
 
-If the options are wrong (nothing found for `field` or `chbox`, an unknown `type`), GEOKEY shows an alert explaining what it expects and doesn't attach.
+If the options are wrong (nothing found for `field` or `chbox`, a `field` that isn't a text field, an unknown `type`), GEOKEY shows an alert explaining what it expects and doesn't attach.
 
 ## Keyboard layout
 

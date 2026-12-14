@@ -14,6 +14,7 @@ The first update since 2014. Code written for 1.0 keeps working, but the file ha
 - `GEOKEY({...})` works without `new`. ([#7])
 - `info()` returns `null` after a failed setup instead of throwing. ([#7])
 - `transcript()` rejects non-integer codes such as `1.5` with the usual alert instead of crashing. ([#7])
+- A field named more than once, for example by ID and by a selector, is attached once. It used to type every letter twice. ([#14])
 
 ### Added
 
@@ -25,6 +26,7 @@ The first update since 2014. Code written for 1.0 keeps working, but the file ha
 ### Changed
 
 - `check: false` no longer requires a `chbox` it never used. ([#7])
+- Setup rejects a `field` that isn't a `<textarea>` or a text `<input>` (such as a `<div>`, a checkbox or a number input) with the usual alert. Typing into those used to fail silently. ([#14])
 
 ### Moved and removed
 
@@ -34,7 +36,10 @@ The first update since 2014. Code written for 1.0 keeps working, but the file ha
 ### Project
 
 - A redesigned demo page with a self-hosted Georgian font, now published from `master`. ([#5])
+- The demo opens light, with a remembered dark mode switch, and its buttons show a pointer cursor. ([#11], [#12])
+- The demo's stylesheet and script links carry content fingerprints, so visitors get updates straight away instead of a cached mix of old and new files. ([#13])
 - A rewritten README with the full keyboard layout and API. ([#6])
+- CI tests on Node 22, 24 and 26, with clearer check names. ([#10])
 
 ## [1.0.0] - 2014
 
@@ -49,3 +54,8 @@ The first release: a Georgian keyboard for Mkhedruli, Asomtavruli and Nuskhuri, 
 [#5]: https://github.com/nanobash/GEOKEY/pull/5
 [#6]: https://github.com/nanobash/GEOKEY/pull/6
 [#7]: https://github.com/nanobash/GEOKEY/pull/7
+[#10]: https://github.com/nanobash/GEOKEY/pull/10
+[#11]: https://github.com/nanobash/GEOKEY/pull/11
+[#12]: https://github.com/nanobash/GEOKEY/pull/12
+[#13]: https://github.com/nanobash/GEOKEY/pull/13
+[#14]: https://github.com/nanobash/GEOKEY/pull/14
