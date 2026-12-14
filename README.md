@@ -1,57 +1,195 @@
-GEOKEY JavaScript Framework
-===========================
+# GEOKEY
 
-Full Georgian Keyboard ( მხედრული/Mkhedruli, ასომთავრული/Asomtavruli, ნუსხური/Nuskhuri )
--------------------------------------------------------------------------------------
+[![CI](https://github.com/nanobash/GEOKEY/actions/workflows/ci.yml/badge.svg)](https://github.com/nanobash/GEOKEY/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-<b>Framework Supports All Georgian Alphabets From Ancient Times.</b>
+**Georgian keyboard for web text fields.** Type Georgian on an ordinary Latin keyboard in all three Georgian alphabets, and convert text between them. A single JavaScript file with no dependencies.
 
-<b>In Modern Alphabet(Mkhedruli) Ancient Characters Are Included.</b>
+**[Try the live demo →](https://nanobash.github.io/GEOKEY/)**
 
-<b>Besides Writing With Desired Alphabet, Text Conversion Is Supported As Well. Enjoy ...</b>
+| Alphabet | Sample | What it is |
+| --- | --- | --- |
+| Mkhedruli | საქართველო | The modern Georgian alphabet, including its archaic letters |
+| Asomtavruli | ႱႠႵႠႰႧႥႤႪႭ | The oldest alphabet: ancient capital letters |
+| Nuskhuri | ⴑⴀⴕⴀⴐⴇⴅⴄⴊⴍ | Medieval small letters, used mainly in church manuscripts |
 
-<a href="//nanobash.github.io/GEOKEY/">Demonstration</a>
+> If the Asomtavruli or Nuskhuri samples show as boxes, your device has no font for them. Installing [Noto Sans Georgian](https://fonts.google.com/specimen/Noto+Sans+Georgian) fixes it. The demo page brings its own copy.
 
-Georgian Keyboard 1.0 Instructions
-----------------------------------
+## Quick start
 
-Terms Of Initialization
-	
-	Four Parameters Required
-		check: true/false/null NOTE*: true => chbox field is neccessary and it's functional , false => chbox field is neccessary but not it isn't functional, null => chbox isn't neccessary and it isn't functional 
-		chbox: Checkbox ID
-		field: Filed ID
-		type : 1 Mkhedruli, 2 Asomtavruli, 3 Nuskhuri
-	
-	Functions On Instances
-		on(element,event,handler)
-		transcript(text,from,to,handler) NOTE*: from parameter must be 0/1/2/3/4, to parameter must be 1/2/3
-		type() NOTE*: Returns type of an parameter
-		info() NOTE*: Returns basic information on instance
-	
-	NOTE*: Argument Must Be An Object As Is Shown Below
-	
-	For Example:
-		new GEOKEY({"check" : true , "chbox" : "a" , "field" : "a_txt" , "type" : 1});
-		
-	For multiple forms:
-		new GEOKEY({"check" : true , "chbox" : "a" , "field" : ["a_txt", "b_txt"] , "type" : 1});
+Download [`src/geokey.js`](src/geokey.js), include it on your page, and attach it to a text field:
 
-Running the tests
------------------
+```html
+<label><input type="checkbox" id="georgian" checked> Georgian</label>
+<textarea id="message"></textarea>
 
-The tests use Node's built-in test runner with [jsdom](https://github.com/jsdom/jsdom) and need Node 22 or newer.
+<script src="geokey.js"></script>
+<script>
+  new GEOKEY({ check: true, chbox: "georgian", field: "message", type: 1 });
+</script>
+```
 
-	npm install
-	npm test
+Typing `gamarjoba` in the textarea now gives **გამარჯობა**. Untick the checkbox, or press <kbd>`</kbd> (backtick) in the field, to type Latin again.
 
-CI runs them on every pull request.
+## Options
 
-Demo page styles
-----------------
+`new GEOKEY(options)` takes one object with these keys:
 
-The demo (`index.html`) is styled with [Tailwind CSS](https://tailwindcss.com). After changing its classes, rebuild the stylesheet and commit `demo/styles.css`:
+| Key | Value | Description |
+| --- | --- | --- |
+| `type` | `1`, `2` or `3` | The alphabet to type: `1` Mkhedruli, `2` Asomtavruli, `3` Nuskhuri. |
+| `field` | ID, or array of IDs | The `<input>` or `<textarea>` to type into. Pass an array to use one keyboard for several fields. |
+| `check` | `true`, `false` or `null` | Whether a checkbox switches the keyboard on and off (see below). |
+| `chbox` | ID | The checkbox's ID. Needed when `check` is `true` or `false`. |
 
-	npm run build:css
+What `check` does:
 
-CI fails if `demo/styles.css` doesn't match `index.html`.
+| `check` | Checkbox | Keyboard |
+| --- | --- | --- |
+| `true` | Must exist on the page. | On while the checkbox is ticked. <kbd>`</kbd> in the field toggles it. |
+| `false` | ID still needed, but not used. | Always on. |
+| `null` | Not needed; leave out `chbox`. | Always on. |
+
+Several fields with no checkbox:
+
+```js
+new GEOKEY({ check: null, field: ["subject", "message"], type: 1 });
+```
+
+If the options are wrong (a missing ID, an unknown `type`), GEOKEY shows an alert explaining what it expects and doesn't attach.
+
+## Keyboard layout
+
+GEOKEY follows the standard Georgian layout: each Latin key types the Georgian letter that sounds like it, and <kbd>Shift</kbd> gives a second letter on some keys (`t` ტ, `T` თ). Caps Lock works like Shift, and Shift with Caps Lock on gives the lowercase key. Keys not listed here type normally, and shortcuts with Ctrl, Cmd or Alt are never intercepted.
+
+| Key | Mkhedruli | Asomtavruli | Nuskhuri |
+| --- | --- | --- | --- |
+| `a` | ა | Ⴀ | ⴀ |
+| `b` | ბ | Ⴁ | ⴁ |
+| `g` | გ | Ⴂ | ⴂ |
+| `d` | დ | Ⴃ | ⴃ |
+| `e` | ე | Ⴄ | ⴄ |
+| `v` | ვ | Ⴅ | ⴅ |
+| `z` | ზ | Ⴆ | ⴆ |
+| `T` | თ | Ⴇ | ⴇ |
+| `i` | ი | Ⴈ | ⴈ |
+| `k` | კ | Ⴉ | ⴉ |
+| `l` | ლ | Ⴊ | ⴊ |
+| `m` | მ | Ⴋ | ⴋ |
+| `n` | ნ | Ⴌ | ⴌ |
+| `o` | ო | Ⴍ | ⴍ |
+| `p` | პ | Ⴎ | ⴎ |
+| `J` | ჟ | Ⴏ | ⴏ |
+| `r` | რ | Ⴐ | ⴐ |
+| `s` | ს | Ⴑ | ⴑ |
+| `t` | ტ | Ⴒ | ⴒ |
+| `u` | უ | Ⴓ | ⴓ |
+| `f` | ფ | Ⴔ | ⴔ |
+| `q` | ქ | Ⴕ | ⴕ |
+| `R` | ღ | Ⴖ | ⴖ |
+| `y` | ყ | Ⴗ | ⴗ |
+| `S` | შ | Ⴘ | ⴘ |
+| `C` | ჩ | Ⴙ | ⴙ |
+| `c` | ც | Ⴚ | ⴚ |
+| `Z` | ძ | Ⴛ | ⴛ |
+| `w` | წ | Ⴜ | ⴜ |
+| `W` | ჭ | Ⴝ | ⴝ |
+| `x` | ხ | Ⴞ | ⴞ |
+| `j` | ჯ | Ⴟ | ⴟ |
+| `h` | ჰ | Ⴠ | ⴠ |
+
+<details>
+<summary>Archaic letters</summary>
+
+| Key | Mkhedruli | Asomtavruli | Nuskhuri |
+| --- | --- | --- | --- |
+| `E` | ჱ | Ⴡ | ⴡ |
+| `I` | ჲ | Ⴢ | ⴢ |
+| `V` | ჳ | Ⴣ | ⴣ |
+| `Q` | ჴ | Ⴤ | ⴤ |
+| `O` | ჵ | Ⴥ | ⴥ |
+| `F` | ჶ | — | — |
+| `Y` | ჷ | — | — |
+| `U` | ჸ | — | — |
+| `G` | ჹ | — | — |
+| `A` | ჺ | — | — |
+| `P` | ჻ | — | — |
+| `N` | ჼ | — | — |
+
+The last seven exist only in Mkhedruli. In Asomtavruli and Nuskhuri those keys type normally.
+</details>
+
+## API
+
+### `transcript(text, from, to, callback)`
+
+Converts text between alphabets and passes the result to `callback`. The conversion is immediate (not asynchronous).
+
+```js
+var keyboard = new GEOKEY({ check: null, field: "message", type: 1 });
+
+keyboard.transcript("saqarTvelo", 0, 1, function (result) {
+  console.log(result); // "საქართველო"
+});
+
+keyboard.transcript("საქართველო", 1, 3, function (result) {
+  console.log(result); // "ⴑⴀⴕⴀⴐⴇⴅⴄⴊⴍ"
+});
+```
+
+| Code | `from` | `to` |
+| --- | --- | --- |
+| `0` | Latin keys | — |
+| `1` | Mkhedruli | Mkhedruli |
+| `2` | Asomtavruli | Asomtavruli |
+| `3` | Nuskhuri | Nuskhuri |
+| `4` | — | Latin keys |
+
+"Latin keys" means the keys from the layout table above, so `saqarTvelo` ↔ საქართველო. Characters with no match (spaces, digits, punctuation) are kept as they are. All four arguments are required.
+
+### `info()`
+
+Describes the instance:
+
+```js
+keyboard.info(); // { title: "Mkhedruli", lang: "ka_mkhedruli", type: 1 }
+```
+
+### `on(element, event, handler)`
+
+Adds an event listener with `this` set to the GEOKEY instance. Handy for wiring up a button:
+
+```js
+keyboard.on(document.getElementById("convert"), "click", function () {
+  this.transcript(input.value, 0, 1, function (result) {
+    output.textContent = result;
+  });
+});
+```
+
+## Browser support
+
+Tested in Chrome on desktop and Safari on iOS. It uses only standard browser features, so other current browsers should work too. Android keyboards haven't been tested yet.
+
+## Development
+
+The tests use Node's built-in test runner with [jsdom](https://github.com/jsdom/jsdom) and need Node 22 or newer:
+
+```sh
+npm install
+npm test
+```
+
+The demo page (`index.html`) is styled with [Tailwind CSS](https://tailwindcss.com). After changing its classes, rebuild the stylesheet and commit `demo/styles.css`:
+
+```sh
+npm run build:css
+```
+
+CI runs the tests on every pull request and fails if `demo/styles.css` doesn't match `index.html`.
+
+## License
+
+[MIT](LICENSE) © Tornike Nanobashvili
+
+The demo page includes [Noto Sans Georgian](https://github.com/notofonts/georgian), licensed under the [SIL Open Font License](demo/fonts/OFL.txt).
