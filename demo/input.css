@@ -1,0 +1,19 @@
+/* Source for demo/styles.css. Rebuild with: npm run build:css */
+@import "tailwindcss" source(none);
+@source "../index.html";
+
+/* Noto Sans Georgian (SIL Open Font License, see fonts/OFL.txt), Georgian
+   letters only: Asomtavruli, Mkhedruli, Mtavruli and Nuskhuri. Latin text
+   keeps the system font. */
+@font-face {
+	font-family: "GEOKEY Georgian";
+	font-style: normal;
+	font-weight: 100 900;
+	font-display: swap;
+	src: url("./fonts/noto-sans-georgian.woff2") format("woff2-variations");
+	unicode-range: U+0589, U+10A0-10FF, U+1C90-1CBF, U+205A, U+2D00-2D2F, U+2E31;
+}
+
+@theme {
+	--font-sans: "GEOKEY Georgian", ui-sans-serif, system-ui, sans-serif;
+}

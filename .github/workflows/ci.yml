@@ -19,3 +19,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - name: Check demo/styles.css is up to date
+        run: |
+          npm run build:css
+          git diff --exit-code demo/styles.css || { echo "::error::demo/styles.css is out of date. Run 'npm run build:css' and commit the result."; exit 1; }

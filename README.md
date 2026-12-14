@@ -46,3 +46,12 @@ The tests use Node's built-in test runner with [jsdom](https://github.com/jsdom/
 	npm test
 
 CI runs them on every pull request.
+
+Demo page styles
+----------------
+
+The demo (`index.html`) is styled with [Tailwind CSS](https://tailwindcss.com). After changing its classes, rebuild the stylesheet and commit `demo/styles.css`:
+
+	npm run build:css
+
+CI fails if `demo/styles.css` doesn't match `index.html`.
